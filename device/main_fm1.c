@@ -1415,10 +1415,13 @@ static void fm1_main(void)
             bootguard.pending = 0;
             bootguard.failed = 0;
         }
-        {   /* MASTER: smoothed, 0..4092; with the keys' readings on, the scan owns the converter and reads it too */
+        {   /* MASTER, 0..4092: turned, at once (a pass of the main loop is long while an app draws much: smoothed
+             * over passes, the volume came late); the pot's noise, three steps of 1024 or less, smoothed. With the
+             * keys' readings on, the scan owns the converter and reads it too */
             int32_t a = fm1_an.con || fm1_an.pend ? (int32_t)fm1_an.master : fm1_adc_read(FM1_ADC_MASTER);
             if (a >= 0) {
-                knob += (a * 16 - knob) / 8;
+                int32_t d = a * 16 - knob;
+                knob = d > 3 * 16 || d < -3 * 16 ? a * 16 : knob + d / 8;
                 master_pos = mirror_in_master(remote.master >= 0 ? (uint32_t)remote.master : (uint32_t)(knob / 4));
             }
         }
