@@ -248,6 +248,13 @@ void fm1_timer5_irq(void)
     if (fm1b_dbg.in_audio || !usb_due)
         uac_service();
 #endif
+#if FELUCCA_UVC
+    /* the camera's stream the same way: every tick, nested in the render or not (but for the ticks usb_poll runs: it
+     * services it itself). A 1016-byte packet takes ~0.7 ms on the bus: polled at 2 kHz, the next was often queued after
+     * the next frame's IN, which then found none (on an FM-1: ~600 KB/s, a 23 KB picture at 26 frames/s, not 30) */
+    if (fm1b_dbg.in_audio || !usb_due)
+        uvc_service();
+#endif
     if (usb_due && !fm1b_dbg.in_audio) {
         usb_due = 0;
         usb_poll();
