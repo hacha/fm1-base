@@ -150,6 +150,7 @@ static uint16_t fb[240 * 240];          /* RGB565, byte-swapped as the panel tak
 #endif
 static uint32_t lcd_changes;            /* every fill and blit (host/rfm1.c: the panel's lcd_writes) */
 static void lcd_sync(void) {}
+static int lcd_idle(void) { return 1; }
 #if FM1B_MIRROR
 /* screen mirroring over USB (device/mirror.c), as lcd.c copies each blit and fill to it */
 static uint8_t mirror_on;

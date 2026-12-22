@@ -39,6 +39,10 @@ static void lcd_sync(void)          /* finish the running transfer (before touch
     lcd_busy = 0;
 }
 
+/* the screen takes a blit without waiting: no transfer runs, or it has finished (an app that feeds the screen a band
+ * at a time between its own work) */
+static int lcd_idle(void) { return !lcd_busy || fm1_lcd_done(); }
+
 static void lcd_cmd(uint8_t c)
 {
     lcd_sync();
