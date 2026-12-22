@@ -460,7 +460,8 @@ void plat_usb_play_gain(uint32_t q12);
 int16_t *plat_usb_ch(uint32_t off, uint32_t *run);
 
 /* USB video (fm1.toml usb_video = true: the FM-1 as a USB camera, MJPEG at 30 frames a second; the Rasterbloom branch).
- * The app encodes each picture as a whole baseline JPEG of PLAT_VIDEO_W x PLAT_VIDEO_H and hands it over from the main
+ * The app encodes each picture as a whole baseline JPEG of PLAT_VIDEO_W x PLAT_VIDEO_H (fm1.toml usb_video_size) and
+ * hands it over from the main
  * loop; the platform sends it, copying it out a packet at a time, so the buffer stays the app's until
  * plat_video_busy says it is free (two buffers: encode into one while the other goes). Without usb_video: off, 0.
  *   plat_video_on()        a computer is taking the picture
@@ -468,8 +469,15 @@ int16_t *plat_usb_ch(uint32_t off, uint32_t *run);
  *   plat_video_busy(p)     p waits or is being sent
  *   plat_video_frames()    frames sent whole since start (a rate: two readings a second apart)
  * The host simulator: on, every frame taken and sent at once (app/build/host/video.jpg: the last) */
-#define PLAT_VIDEO_W 320u
-#define PLAT_VIDEO_H 240u
+#ifndef FM1B_VIDEO_W
+#define FM1B_VIDEO_W 320u                      /* fm1.toml usb_video_size = "320x180": the frame's size (the default
+                                                * 320 x 240) */
+#endif
+#ifndef FM1B_VIDEO_H
+#define FM1B_VIDEO_H 240u
+#endif
+#define PLAT_VIDEO_W FM1B_VIDEO_W
+#define PLAT_VIDEO_H FM1B_VIDEO_H
 #define PLAT_VIDEO_MAX 32768u                  /* the largest frame the computer accepts */
 int plat_video_on(void);
 int plat_video_send(const uint8_t *p, uint32_t n);

@@ -178,6 +178,8 @@ static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIME
                                    * uvc.c, GPL-3.0-only (the Rasterbloom branch) */
 #endif
 #define FELUCCA_UVC FM1B_UVC
+#define UVC_W FM1B_VIDEO_W        /* (plat.h: usb_video_size) */
+#define UVC_H FM1B_VIDEO_H
 #ifndef FM1B_MIDI_STAMP
 #define FM1B_MIDI_STAMP 0         /* 1: MIDI in stamped where it lands, USB and the jack (fm1.toml midi_stamp = true;
                                    * plat_midi_in_t24); 0: when the app read it */

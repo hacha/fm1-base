@@ -87,6 +87,7 @@ APP_DIR holds the app (app.h, app.c, its sources) and its fm1.toml:
   usb_video = true           the FM-1 as a USB camera (FM1B_UVC: felucca-bsp's uvc.c, GPL-3.0-only, from Synthesthetic;
                              plat_video_* in plat.h): MJPEG 320 x 240 at 30 frames a second on EP4, so with
                              usb_audio_in = false and usb_audio_out = false. The Rasterbloom branch
+  usb_video_size = "320x180" the USB camera's frame size (the default 320x240; the width a multiple of 16)
   usb_console = true         a USB serial console beside USB MIDI (FM1B_CDC: felucca-bsp's CDC-ACM function, device/
                              console.c): the app's text over plat_console_* (plat.h); FM1B_CDC=0 / 1 in the
                              environment over it
@@ -866,6 +867,11 @@ def build_app():
         if CONF.get("usb_audio_in", True) or CONF.get("usb_audio_out", True):
             raise SystemExit("fm1.toml usb_video: EP4 carries the video, so usb_audio_in = false and usb_audio_out = false")
         flags.append("-DFM1B_UVC=1")              # the FM-1 as a USB camera (felucca-bsp uvc.c; plat_video_*)
+    vsize = CONF.get("usb_video_size", "320x240")
+    vm = re.fullmatch(r"(\d+)x(\d+)", str(vsize))
+    if not vm or int(vm[1]) % 16 or int(vm[2]) % 4 or not (64 <= int(vm[1]) <= 640) or not (48 <= int(vm[2]) <= 480):
+        raise SystemExit(f"fm1.toml usb_video_size {vsize!r}: WIDTHxHEIGHT, the width a multiple of 16 (e.g. 320x180)")
+    flags += [f"-DFM1B_VIDEO_W={vm[1]}u", f"-DFM1B_VIDEO_H={vm[2]}u"]   # (the host too: plat.h PLAT_VIDEO_*)
     if CONF.get("crash_history") or CONF.get("debug_stats"):
         flags.append("-DFM1B_CRASHLOG=1")         # the crash history in flash (device/crashlog.c, stacks.c)
     if CONF.get("debug_stats"):
