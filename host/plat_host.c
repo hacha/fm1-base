@@ -1341,6 +1341,24 @@ static void usb_ch_master(const int32_t *blk)       /* the master into 1 and 2, 
 int16_t *plat_usb_ch(uint32_t off, uint32_t *run) { (void)off; *run = 0; return 0; }
 #endif
 
+/* USB video: on, every frame taken and sent at once; the last one written to app/build/host/video.jpg */
+static uint32_t video_frames;
+int plat_video_on(void) { return 1; }
+int plat_video_send(const uint8_t *p, uint32_t n)
+{
+    FILE *f;
+    if (!n || n > PLAT_VIDEO_MAX)
+        return 0;
+    video_frames++;
+    if ((f = fopen("app/build/host/video.jpg", "wb")) != 0) {
+        fwrite(p, 1, n, f);
+        fclose(f);
+    }
+    return 1;
+}
+int plat_video_busy(const uint8_t *p) { (void)p; return 0; }
+uint32_t plat_video_frames(void) { return video_frames; }
+
 /* flash: one buffer per object, kept across a simulated reboot */
 static uint8_t store[OBJ_NOBJ][PLAT_STORE_MAX];
 static int store_len[OBJ_NOBJ];           /* -1 = nothing saved (store_ready) */

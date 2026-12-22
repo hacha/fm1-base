@@ -302,6 +302,17 @@ int16_t *plat_usb_ch(uint32_t off, uint32_t *run) { return uac_ch_frame(off, run
 #else
 int16_t *plat_usb_ch(uint32_t off, uint32_t *run) { (void)off; *run = 0; return 0; }
 #endif
+#if FM1B_UVC
+int plat_video_on(void) { return uvc_on(); }
+int plat_video_send(const uint8_t *p, uint32_t n) { return n <= PLAT_VIDEO_MAX && uvc_send(p, n); }
+int plat_video_busy(const uint8_t *p) { return uvc_busy(p); }
+uint32_t plat_video_frames(void) { return uvc.frames; }
+#else
+int plat_video_on(void) { return 0; }
+int plat_video_send(const uint8_t *p, uint32_t n) { (void)p; (void)n; return 0; }
+int plat_video_busy(const uint8_t *p) { (void)p; return 0; }
+uint32_t plat_video_frames(void) { return 0; }
+#endif
 void plat_yield(void)
 {
     ble_poll();                                   /* Bluetooth: its notifications go out while the screen draws */

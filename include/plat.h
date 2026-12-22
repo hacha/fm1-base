@@ -459,6 +459,23 @@ void plat_usb_play_gain(uint32_t q12);
 #define PLAT_USB_CH_STRIDE FM1B_UAC_CH
 int16_t *plat_usb_ch(uint32_t off, uint32_t *run);
 
+/* USB video (fm1.toml usb_video = true: the FM-1 as a USB camera, MJPEG at 30 frames a second; the Rasterbloom branch).
+ * The app encodes each picture as a whole baseline JPEG of PLAT_VIDEO_W x PLAT_VIDEO_H and hands it over from the main
+ * loop; the platform sends it, copying it out a packet at a time, so the buffer stays the app's until
+ * plat_video_busy says it is free (two buffers: encode into one while the other goes). Without usb_video: off, 0.
+ *   plat_video_on()        a computer is taking the picture
+ *   plat_video_send(p, n)  the next frame: 1 taken, 0 one already waits (or no computer takes it)
+ *   plat_video_busy(p)     p waits or is being sent
+ *   plat_video_frames()    frames sent whole since start (a rate: two readings a second apart)
+ * The host simulator: on, every frame taken and sent at once (app/build/host/video.jpg: the last) */
+#define PLAT_VIDEO_W 320u
+#define PLAT_VIDEO_H 240u
+#define PLAT_VIDEO_MAX 32768u                  /* the largest frame the computer accepts */
+int plat_video_on(void);
+int plat_video_send(const uint8_t *p, uint32_t n);
+int plat_video_busy(const uint8_t *p);
+uint32_t plat_video_frames(void);
+
 /* the keys' velocity and pressure (an app with APP_KEY_SENSE): on, the scan reads the keys on the analog rows and
  * hands each reading to the app (app_key_sample, app_key_probe); off by default */
 void plat_sense(int on);

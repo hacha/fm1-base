@@ -84,6 +84,9 @@ APP_DIR holds the app (app.h, app.c, its sources) and its fm1.toml:
                              2: MIDI left out of the collection too (a test build: no USB MIDI on Linux)
   usb_iad = true             without the USB console, an interface association descriptor over the audio function, the
                              device then misc / IAD (felucca-bsp FELUCCA_UAC_IAD; the default: false); bcdDevice +2.00
+  usb_video = true           the FM-1 as a USB camera (FM1B_UVC: felucca-bsp's uvc.c, GPL-3.0-only, from Synthesthetic;
+                             plat_video_* in plat.h): MJPEG 320 x 240 at 30 frames a second on EP4, so with
+                             usb_audio_in = false and usb_audio_out = false. The Rasterbloom branch
   usb_console = true         a USB serial console beside USB MIDI (FM1B_CDC: felucca-bsp's CDC-ACM function, device/
                              console.c): the app's text over plat_console_* (plat.h); FM1B_CDC=0 / 1 in the
                              environment over it
@@ -859,6 +862,10 @@ def build_app():
         flags.append("-DFELUCCA_UAC_IAD=1")
     if CONF.get("usb_console") and "FM1B_CDC" not in os.environ:
         flags.append("-DFM1B_CDC=1")              # the USB serial console (device/console.c)
+    if CONF.get("usb_video"):
+        if CONF.get("usb_audio_in", True) or CONF.get("usb_audio_out", True):
+            raise SystemExit("fm1.toml usb_video: EP4 carries the video, so usb_audio_in = false and usb_audio_out = false")
+        flags.append("-DFM1B_UVC=1")              # the FM-1 as a USB camera (felucca-bsp uvc.c; plat_video_*)
     if CONF.get("crash_history") or CONF.get("debug_stats"):
         flags.append("-DFM1B_CRASHLOG=1")         # the crash history in flash (device/crashlog.c, stacks.c)
     if CONF.get("debug_stats"):
