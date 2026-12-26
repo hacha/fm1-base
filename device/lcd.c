@@ -11,8 +11,9 @@
 #define LCD_BAUD 0u                /* lsb/(BAUD+1): 0 = 60 MHz (~44 MHz effective, measured). Felucca's
                                     * 4 (12 MHz) took 23 ms for a 240x72 strip, longer than the panel's
                                     * 16.7 ms refresh: tearing. ST7789: <= ~62 MHz. The FM-1 has no TE
-                                    * line; the panel's scanline can be read (RDSCL on the data wire), but
-                                    * timing writes to it did not stop the tearing on hardware. */
+                                    * line; the panel's scanline can be read (lcd_scanline). A row takes the
+                                    * panel 48 us and the wire 87: a picture begun just after the refresh has
+                                    * passed its first row (not before) shows no tearing. */
 #endif
 
 static uint8_t lcd_small[64];
@@ -42,6 +43,14 @@ static void lcd_sync(void)          /* finish the running transfer (before touch
 /* the screen takes a blit without waiting: no transfer runs, or it has finished (an app that feeds the screen a band
  * at a time between its own work) */
 static int lcd_idle(void) { return !lcd_busy || fm1_lcd_done(); }
+
+/* the row the panel's own refresh is at now: 1 between refreshes, then ~14..333 of 344 (16.64 ms), so a picture's row y
+ * at about 14 + y. Waits for a running transfer. Host: always 0 */
+static uint32_t lcd_scanline(void)
+{
+    lcd_sync();
+    return fm1_lcd_scanline();
+}
 
 static void lcd_cmd(uint8_t c)
 {
