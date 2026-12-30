@@ -459,7 +459,7 @@ void plat_usb_play_gain(uint32_t q12);
 #define PLAT_USB_CH_STRIDE FM1B_UAC_CH
 int16_t *plat_usb_ch(uint32_t off, uint32_t *run);
 
-/* USB video (fm1.toml usb_video = true: the FM-1 as a USB camera, MJPEG at 30 frames a second; the Rasterbloom branch).
+/* USB video (fm1.toml usb_video = true: the FM-1 as a USB camera, MJPEG at 30 frames a second; the usb-video branch).
  * The app encodes each picture as a whole baseline JPEG of PLAT_VIDEO_W x PLAT_VIDEO_H (fm1.toml usb_video_size) and
  * hands it over from the main
  * loop; the platform sends it, copying it out a packet at a time, so the buffer stays the app's until

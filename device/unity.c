@@ -175,7 +175,7 @@ static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIME
 #define FELUCCA_MSC FM1B_MSC      /* disk mode: usb.c's mass-storage descriptors and EP3 (msc.c) */
 #ifndef FM1B_UVC
 #define FM1B_UVC 0                /* 1: the FM-1 as a USB camera (fm1.toml usb_video = true; plat_video_*): felucca-bsp's
-                                   * uvc.c, GPL-3.0-only (the Rasterbloom branch) */
+                                   * uvc.c, GPL-3.0-only (the usb-video branch) */
 #endif
 #define FELUCCA_UVC FM1B_UVC
 #define UVC_W FM1B_VIDEO_W        /* (plat.h: usb_video_size) */

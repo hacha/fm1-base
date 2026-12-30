@@ -86,7 +86,7 @@ APP_DIR holds the app (app.h, app.c, its sources) and its fm1.toml:
                              device then misc / IAD (felucca-bsp FELUCCA_UAC_IAD; the default: false); bcdDevice +2.00
   usb_video = true           the FM-1 as a USB camera (FM1B_UVC: felucca-bsp's uvc.c, GPL-3.0-only, from Synthesthetic;
                              plat_video_* in plat.h): MJPEG 320 x 240 at 30 frames a second on EP4, so with
-                             usb_audio_in = false and usb_audio_out = false. The Rasterbloom branch
+                             usb_audio_in = false and usb_audio_out = false. The usb-video branch
   usb_video_size = "320x180" the USB camera's frame size (the default 320x240; the width a multiple of 16)
   usb_console = true         a USB serial console beside USB MIDI (FM1B_CDC: felucca-bsp's CDC-ACM function, device/
                              console.c): the app's text over plat_console_* (plat.h); FM1B_CDC=0 / 1 in the
